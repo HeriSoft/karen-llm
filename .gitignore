@@ -1,0 +1,14 @@
+# user data / downloads — never committed, also never touched by the updater
+.venv/
+venv/
+Models/*
+!Models/README.txt
+engine/
+logs/
+temp/
+config.json
+
+__pycache__/
+*.pyc
+*.part
+.claude/
