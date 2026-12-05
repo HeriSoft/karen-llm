@@ -353,12 +353,14 @@ class KarenApp(BaseTk):
         self.geometry(f"{w}x{h}+{max(0, (sw - w) // 2)}+{max(0, (sh - h) // 2 - 30)}")
         self.minsize(1000, 640)
         self.configure(fg_color=C["bg"])
-        icon = Path(__file__).with_name("icon.ico")
-        if icon.exists():
-            try:
-                self.iconbitmap(str(icon))
-            except Exception:
-                pass
+        for base in (Path(__file__).resolve().parent, cfg.APP_DIR):  # source dir, bundled, or next to exe
+            icon = base / "icon.ico"
+            if icon.exists():
+                try:
+                    self.iconbitmap(str(icon))
+                except Exception:
+                    pass
+                break
 
         self.q: queue.Queue = queue.Queue()
         self.server = LlamaServer()

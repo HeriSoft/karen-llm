@@ -1,6 +1,6 @@
 # ✦ Karen LLM
 
-**Phiên bản 1.1.0**
+**Phiên bản 1.1.1**
 
 Ứng dụng Python (CustomTkinter) để chat với model LLM chạy **hoàn toàn trên máy cá nhân** (file GGUF, engine llama.cpp).
 

@@ -39,6 +39,7 @@ def main() -> int:
     icon = ROOT / "icon.ico"
     if icon.exists():
         args.append(f"--windows-icon-from-ico={icon}")
+        args.append("--include-data-files=icon.ico=icon.ico")  # so the window title bar icon works too
     print("Building KLLM.exe", __version__, "…")
     rc = subprocess.run(args, cwd=ROOT).returncode
     out = ROOT / "build" / "KLLM.exe"
