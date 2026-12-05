@@ -12,3 +12,11 @@ __pycache__/
 *.pyc
 *.part
 .claude/
+
+# build artifacts
+build/
+dist/
+*.exe
+*.build/
+*.dist/
+*.onefile-build/

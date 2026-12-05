@@ -1,8 +1,14 @@
 """Paths, defaults and persistent settings for Karen LLM."""
 import json
+import sys
 from pathlib import Path
 
-APP_DIR = Path(__file__).resolve().parent.parent
+# In a compiled build (Nuitka/PyInstaller onefile) __file__ points inside a temp extraction dir, so
+# anchor user data (Models, engine, config, logs) next to the KLLM.exe instead.
+if getattr(sys, "frozen", False) or "__compiled__" in globals():
+    APP_DIR = Path(sys.executable).resolve().parent
+else:
+    APP_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = APP_DIR / "Models"
 ENGINE_DIR = APP_DIR / "engine"
 CONFIG_FILE = APP_DIR / "config.json"

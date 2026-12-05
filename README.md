@@ -1,11 +1,15 @@
 # ✦ Karen LLM
 
-**Phiên bản 1.0.1**
+**Phiên bản 1.1.0**
 
 Ứng dụng Python (CustomTkinter) để chat với model LLM chạy **hoàn toàn trên máy cá nhân** (file GGUF, engine llama.cpp).
 
 ## Chạy
-Nhấp đúp `run.bat` (lần đầu sẽ tự tạo `.venv` và cài thư viện), hoặc:
+**Cách nhanh nhất:** tải `KLLM.exe` ở mục [Releases](https://github.com/HeriSoft/karen-llm/releases),
+để vào một thư mục trống rồi chạy — không cần cài Python. App tự tạo `Models/`, `engine/`,
+`config.json` ngay cạnh file exe. Toàn bộ mã nguồn đã được biên dịch thành mã máy trong exe (chống dịch ngược).
+
+**Chạy từ mã nguồn:** nhấp đúp `run.bat` (lần đầu sẽ tự tạo `.venv` và cài thư viện), hoặc:
 
 ```powershell
 .venv\Scripts\python.exe app.py
@@ -36,14 +40,26 @@ engine/              llama.cpp được tải về
 ## Cập nhật tự động
 Khi mở app, Karen LLM hỏi GitHub Releases của repo này xem có bản mới hơn không (tắt được ở ô
 “Tự kiểm tra cập nhật khi mở” cuối thanh bên, hoặc bấm “Kiểm tra cập nhật” bất cứ lúc nào).
-Nếu có, app hỏi bạn trước, tải mã nguồn của bản mới, chép đè các file của app rồi tự khởi động lại.
-`Models/`, `engine/`, `config.json`, `.venv/` và `logs/` được giữ nguyên; file cũ được sao lưu vào `temp/backup_*`.
-Nếu `requirements.txt` thay đổi, thư viện mới được cài tự động.
+Nếu có, app hỏi bạn trước rồi tự cập nhật:
+- **Bản `.exe`:** tải `KLLM.exe` mới, đợi app đóng, thay file rồi mở lại.
+- **Chạy từ mã nguồn:** tải mã nguồn bản mới, chép đè, cài thư viện mới nếu cần rồi khởi động lại.
 
-## Phát hành bản mới
-1. Tăng `__version__` trong `karen/version.py` (ví dụ `1.1.0`).
-2. Commit, push, rồi tạo release có tag trùng số phiên bản:
+`Models/`, `engine/`, `config.json`, `.venv/` và `logs/` luôn được giữ nguyên.
+
+## Đóng gói KLLM.exe
+Cần Visual Studio Build Tools (workload C++). Cài Nuitka rồi build:
 
 ```powershell
-gh release create v1.1.0 --title "Karen LLM 1.1.0" --notes "Những thay đổi…"
+.venv\Scripts\python.exe -m pip install nuitka
+.venv\Scripts\python.exe build.py
+```
+
+Kết quả: `build/KLLM.exe` (một file duy nhất, chạy không cần Python).
+
+## Phát hành bản mới
+1. Tăng `__version__` trong `karen/version.py`.
+2. Commit, push, build `KLLM.exe`, rồi tạo release có tag trùng số phiên bản kèm file exe:
+
+```powershell
+gh release create v1.1.0 --title "Karen LLM 1.1.0" --notes "Những thay đổi…" build/KLLM.exe
 ```
