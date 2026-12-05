@@ -39,6 +39,8 @@ def check_latest(timeout: float = 10) -> dict | None:
                      timeout=timeout)
     if r.status_code == 404:
         return None
+    if r.status_code in (403, 429):  # API rate limit (60/h per IP without a token) → use the web redirect
+        return _check_latest_web(timeout)
     r.raise_for_status()
     rel = r.json()
     zip_url = rel.get("zipball_url")
@@ -49,6 +51,19 @@ def check_latest(timeout: float = 10) -> dict | None:
     tag = rel.get("tag_name", "")
     return {"tag": tag, "version": tag.lstrip("vV"), "name": rel.get("name") or tag,
             "notes": (rel.get("body") or "").strip(), "zip_url": zip_url, "html_url": rel.get("html_url")}
+
+
+def _check_latest_web(timeout: float) -> dict | None:
+    """github.com/<repo>/releases/latest redirects to .../releases/tag/<tag>; not rate limited."""
+    r = requests.get(f"https://github.com/{GITHUB_REPO}/releases/latest", headers={"User-Agent": HEADERS["User-Agent"]},
+                     allow_redirects=False, timeout=timeout)
+    m = re.search(r"/releases/tag/([^/?#]+)", r.headers.get("Location", ""))
+    if not m:
+        return None
+    tag = m.group(1)
+    return {"tag": tag, "version": tag.lstrip("vV"), "name": tag, "notes": "",
+            "zip_url": f"https://github.com/{GITHUB_REPO}/archive/refs/tags/{tag}.zip",
+            "html_url": f"https://github.com/{GITHUB_REPO}/releases/tag/{tag}"}
 
 
 def _download(url: str, dest: Path, progress=None) -> None:
