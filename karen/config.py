@@ -3,10 +3,20 @@ import json
 import sys
 from pathlib import Path
 
-# In a compiled build (Nuitka/PyInstaller onefile) __file__ points inside a temp extraction dir, so
-# anchor user data (Models, engine, config, logs) next to the KLLM.exe instead.
-if getattr(sys, "frozen", False) or "__compiled__" in globals():
-    APP_DIR = Path(sys.executable).resolve().parent
+# In a compiled build (Nuitka/PyInstaller onefile) __file__ and sys.executable point inside a temp
+# extraction dir, so anchor user data (Models, engine, config, logs) next to the real KLLM.exe.
+IS_FROZEN = bool(getattr(sys, "frozen", False) or "__compiled__" in globals())
+
+
+def exe_path() -> Path:
+    """Absolute path of the running KLLM.exe (frozen) — Nuitka onefile exposes it via the
+    NUITKA_ONEFILE_BINARY env var; fall back to argv[0]/executable."""
+    import os
+    return Path(os.environ.get("NUITKA_ONEFILE_BINARY") or sys.argv[0] or sys.executable).resolve()
+
+
+if IS_FROZEN:
+    APP_DIR = exe_path().parent
 else:
     APP_DIR = Path(__file__).resolve().parent.parent
 MODELS_DIR = APP_DIR / "Models"

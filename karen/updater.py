@@ -3,7 +3,6 @@
 check_latest() asks GitHub for the newest release; apply_update() downloads its source zip and copies
 the app files over the current install, leaving user data (models, engine, config, venv, logs) alone.
 """
-import os
 import re
 import shutil
 import subprocess
@@ -15,6 +14,7 @@ from pathlib import Path
 
 import requests
 
+from . import config
 from .config import APP_DIR
 from .version import GITHUB_REPO, __version__
 
@@ -150,7 +150,7 @@ def _apply_exe_update(info: dict, progress=None, log=None) -> None:
     log = log or (lambda s: None)
     if not str(info.get("zip_url", "")).lower().endswith(".exe"):
         raise RuntimeError("Bản phát hành chưa có file KLLM.exe để cập nhật.")
-    exe = Path(sys.executable).resolve()
+    exe = config.exe_path()
     new = exe.with_name(exe.stem + "_new.exe")
     log("Đang tải bản cập nhật…")
     _download(info["zip_url"], new, progress)
